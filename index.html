@@ -265,7 +265,7 @@
 
   /* ---------- v26: Modus-Auswahl ---------- */
   #pMode{width:min(940px,94vw);max-height:92vh;max-height:92dvh;overflow:auto}
-  #endlessGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 18px}
+  #endlessGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 18px}
   #modeTabs{justify-content:center;margin:2px 0 8px}
   #lbCat,#lbSub{justify-content:center;margin:4px 0 8px}
   #lbList{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -469,8 +469,8 @@ const C=Object.assign({},DEFC);
 try{Object.assign(C,JSON.parse(localStorage.getItem('orbitSurferCustom')||'{}'));}catch(e){}
 const saveC=()=>{try{localStorage.setItem('orbitSurferCustom',JSON.stringify(C));}catch(e){}};
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
-let mode=+rd('orbitSurferMode',-1);if(!(mode>=-6&&mode<=9))mode=-1;
-const LEVELS=[{z:0,len:1600},{z:0,len:2400},{z:1,len:2000},{z:1,len:2800},{z:2,len:2400},{z:2,len:3200},{z:3,len:2600},{z:3,len:3400},{z:4,len:3000},{z:4,len:4000}];
+let mode=+rd('orbitSurferMode',-1);if(!(mode>=-8&&mode<=13))mode=-1;
+const LEVELS=[{z:0,len:1600},{z:0,len:2400},{z:1,len:2000},{z:1,len:2800},{z:2,len:2400},{z:2,len:3200},{z:3,len:2600},{z:3,len:3400},{z:4,len:3000},{z:4,len:4000},{z:5,len:3200},{z:5,len:4200},{z:6,len:3400},{z:6,len:4400}];
 let lvl=rd('orbitSurferLevels',{});if(!lvl||typeof lvl!=='object')lvl={};
 const unlocked=i=>i===0||(lvl[i-1]||0)>0;
 const lvZone=()=>LEVELS[mode].z;
@@ -579,13 +579,18 @@ const moonTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#a2a2ae';g.fillRect(0,0,
 const crysTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#9568e0';g.fillRect(0,0,w,h);
   for(let i=0;i<170;i++){const x=Math.random()*w,y=Math.random()*h,r=rnd(30,110);g.fillStyle=Math.random()<.5?'rgba(235,205,255,.3)':'rgba(70,35,130,.35)';g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-r,r),y+rnd(-r,r));g.lineTo(x+rnd(-r,r),y+rnd(-r,r));g.closePath();g.fill();}
   blobs(g,w,h,60,10,40,'255,210,255',.22);});
+const sporeTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#4a8a42';g.fillRect(0,0,w,h);blobs(g,w,h,150,10,60,'170,230,120',.3);blobs(g,w,h,110,10,50,'20,60,25',.35);
+  for(let i=0;i<90;i++){g.fillStyle='rgba(225,255,175,.5)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,rnd(3,14),0,6.283);g.fill();}});
+const duneTex=canvasTex(1024,512,(g,w,h)=>{for(let y=0;y<h;y+=14){g.fillStyle='hsl('+(30+Math.random()*14)+',52%,'+(52+Math.random()*24)+'%)';g.fillRect(0,y,w,15);}blobs(g,w,h,80,10,50,'255,232,175',.16);blobs(g,w,h,60,10,40,'110,70,30',.18);});
 /* je Zone ein anderer Hintergrundplanet */
 const PLANETS=[
   {tex:planetTex,em:null,scale:420,pos:[-1000,-350],atm:[0x9a86d6,.12],ring:{c:0xcfc4e6,o:1,rx:.28,rz:.18}},
   {tex:iceTex,em:null,scale:340,pos:[-1150,-300],atm:[0x9fd4ff,.24],ring:null},
   {tex:lavaTex,em:lavaEm,scale:470,pos:[-900,-420],atm:[0xff7a3a,.22],ring:null},
   {tex:moonTex,em:null,scale:250,pos:[-1150,-260],atm:[0x000000,0],ring:{c:0x8a8a98,o:.55,rx:.12,rz:-.35}},
-  {tex:crysTex,em:null,scale:400,pos:[-950,-330],atm:[0xd8a0ff,.2],ring:{c:0xe6d0ff,o:.9,rx:.55,rz:.4}}
+  {tex:crysTex,em:null,scale:400,pos:[-950,-330],atm:[0xd8a0ff,.2],ring:{c:0xe6d0ff,o:.9,rx:.55,rz:.4}},
+  {tex:sporeTex,em:null,scale:390,pos:[-1000,-320],atm:[0x7fe08a,.22],ring:null},
+  {tex:duneTex,em:null,scale:460,pos:[-1050,-340],atm:[0xffd89a,.12],ring:{c:0xf0d8a8,o:.8,rx:.35,rz:-.2}}
 ];
 const bigPlanet=new THREE.Mesh(new THREE.SphereGeometry(1,64,32),new THREE.MeshStandardMaterial({map:planetTex,roughness:.95,fog:false,emissive:0xffa060,emissiveIntensity:0}));
 bigPlanet.scale.setScalar(420);
@@ -646,7 +651,10 @@ const geoLava=[1,2,3,4].map(i=>{const g=new THREE.DodecahedronGeometry(1,1);cons
 const geoScrap=[1,2,3,4].map(i=>{const g=i%2?new THREE.BoxGeometry(1.6,.6,1.1):new THREE.BoxGeometry(1.1,1.1,.5);const q=hashJit(g,.1,i*5);q.userData.rk=.82;return q;});
 /* Amethyst: Kristallspindeln */
 const geoCrys=[1,2,3,4].map(i=>{const g=new THREE.OctahedronGeometry(1,0);g.scale(.42,1.7,.42+(i%2)*.18);g.rotateZ(i*.7);const q=hashJit(g,.06,i*7);q.userData.rk=.7;q.userData.cap=capOf(q,new THREE.Vector3(-Math.sin(i*.7),Math.cos(i*.7),0));return q;});
-const zoneGeos=[rockGeos,geoIce,geoLava,geoScrap,geoCrys];
+/* Sporengarten: knollige Sporenschoten; Dünenring: flache Sandscheiben */
+const geoPod=[1,2,3,4].map(i=>{const g=new THREE.IcosahedronGeometry(1,1);g.scale(1,.8+(i%2)*.35,1);const q=hashJit(g,.12,i*9);q.userData.rk=.86;return q;});
+const geoDune=[1,2,3,4].map(i=>{const g=new THREE.IcosahedronGeometry(1,1);g.scale(1.3,.55,1);const q=hashJit(g,.1,i*11);q.userData.rk=.82;return q;});
+const zoneGeos=[rockGeos,geoIce,geoLava,geoScrap,geoCrys,[...geoPod,...geoPod,rockGeos[0],rockGeos[1]],[...geoDune,...geoDune,rockGeos[0],rockGeos[1]]];
 const rockMats=[0x7a7068,0x5d5855,0x6b6460,0x7d6a72,0x8f929c].map(c=>std(c,.95,.05,{flatShading:true}));
 const rockBase=rockMats.map(m=>m.color.clone());
 const torusGeo=new THREE.TorusGeometry(5,.34,12,56);
@@ -1014,7 +1022,7 @@ function makeGate(z,goal){
 }
 function disposeGate(q){scene.remove(q.g);q.lm.dispose();q.hm.dispose();q.dm.dispose();q.tm.dispose();}
 function genDecor(ci,z0,sm){
-  const zg=zoneGeos[zoneAt(ci*CELL)%5],n=26,im=new THREE.InstancedMesh(zg[ci%zg.length],zoneMats[zoneAt(ci*CELL)%5][ci%5],n);
+  const zg=zoneGeos[zoneAt(ci*CELL)%ZONES.length],n=26,im=new THREE.InstancedMesh(zg[ci%zg.length],zoneMats[zoneAt(ci*CELL)%ZONES.length][ci%5],n);
   for(let i=0;i<n;i++){
     const s=rnd(2.5,13)*(RN()<.12?2:1)*(sm||1);
     let x,y;
@@ -1047,30 +1055,31 @@ function genCell(ci){
     crys.push({m,x,y,z,type:'r'});
   }
   const dens=Math.min(1,ci/150),wave=.85+.3*Math.sin(ci*.5+1);
-  const n=Math.floor((22+dens*34)*wave*ev.dens);
+  const n=Math.floor((22+dens*34)*wave*ev.dens),zn=zoneAt(ci*CELL)%ZONES.length;
   for(let k=0;k<n;k++){
+    const mover=zn>=5&&RN()<.5,amp=mover?rnd(3,6):0,mx=mover?amp+2:0;
     const z=z0-RN()*CELL,e=Math.sqrt(RN()),an=rnd(0,6.283);
     const x=Math.cos(an)*e*(Wp+8),y=Math.sin(an)*e*(Hp+6);
     const q=RN(),size=(q<.6?rnd(1.2,2.6):q<.88?rnd(2.6,5):rnd(5,9))*ev.size;
     if(z>-70&&Math.hypot(x,y)<size+10)continue;
-    {const pc=pathAt(z);if(Math.hypot(x-pc.x,y-pc.y)<11+size*.9&&RN()<.92)continue;}
+    {const pc=pathAt(z);if(Math.hypot(x-pc.x,y-pc.y)<11+size*.9+mx&&RN()<.92)continue;}
     let skip=false;
-    for(const g of gates){const dz=z-g.z;if(dz>-GATE_BEHIND&&dz<GATE_FRONT&&Math.hypot(x-g.x,y-g.y)<8+size+(g.goal?4:0)){skip=true;break;}}
+    for(const g of gates){const dz=z-g.z;if(dz>-GATE_BEHIND&&dz<GATE_FRONT&&Math.hypot(x-g.x,y-g.y)<8+size+(g.goal?4:0)+mx){skip=true;break;}}
     if(skip)continue;
     for(const c of crys){if(Math.abs(c.z-z)<size+2&&Math.hypot(x-c.x,y-c.y,z-c.z)<size+2){skip=true;break;}}
     if(skip)continue;
-    const zg=zoneGeos[zoneAt(ci*CELL)%5],geo=zg[Math.floor(RN()*zg.length)];
-    const m=new THREE.Mesh(geo,zoneMats[zoneAt(ci*CELL)%5][Math.floor(RN()*5)]);
+    const zg=zoneGeos[zn],geo=zg[Math.floor(RN()*zg.length)];
+    const m=new THREE.Mesh(geo,zoneMats[zn][Math.floor(RN()*5)]);
     const cp=geo.userData.cap;if(cp&&RN()<.42)continue;let sz=size;if(cp)sz=Math.max(size*1.3,3.2);
     m.scale.setScalar(sz);m.position.set(x,y,z);m.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));scene.add(m);
-    asts.push({m,x,y,z,r:cp?sz*(cp.hl+cp.rr):sz*(geo.userData.rk||.92),cap:cp?{u:new THREE.Vector3(),lu:cp.u,h:cp.hl*sz,rr:cp.rr*sz}:null,near:false,spin:new THREE.Vector3(rnd(-.25,.25),rnd(-.25,.25),rnd(-.25,.25))});
+    asts.push({m,x,y,z,r:cp?sz*(cp.hl+cp.rr):sz*(geo.userData.rk||.92),cap:cp?{u:new THREE.Vector3(),lu:cp.u,h:cp.hl*sz,rr:cp.rr*sz}:null,near:false,spin:new THREE.Vector3(rnd(-.25,.25),rnd(-.25,.25),rnd(-.25,.25)),mv:mover?{t:zn===5?'sway':'orbit',bx:x,by:y,amp,sp:rnd(.5,1.1)*(RN()<.5?1:-1),ph:rnd(0,6.283),ax:RN()<.5?0:1}:null});
   }
   RN=Math.random;
 }
 /* Torabstände fürs Level: simuliert das echte Tempo-Modell (alle Tore getroffen) und gibt jedem Tor
    Zeit zum Reagieren (Basiszeit) plus Zeit, die Querdistanz zum nächsten Tor zu fliegen. */
 function calcGates(m){
-  const L=LEVELS[m].len,Tb=2.8-m*.08,dt=.02;
+  const L=LEVELS[m].len,Tb=Math.max(1.95,2.8-m*.08),dt=.02;
   let lev=LV_START,bon=0,sp=20,combo=0,z=-110;const out=[];
   const adv=(T)=>{let d=0;for(let t=0;t<T;t+=dt){lev=Math.min(LV_MAX,lev+.3*dt);bon=Math.max(0,bon-(bon*.6+1.5)*dt);sp+=(lev+bon-sp)*Math.min(1,dt*1.6);d+=sp*dt;}return d;};
   /* Start: bis zum ersten Tor fliegen */
@@ -1172,7 +1181,9 @@ const ZONES=[
   {name:'Eisfeld',bg:0x03162a,amb:0x2a5f94,sun:0xdff0ff,sunI:2.7,rim:0x66c4ff,rock:0x8cc8ff,planet:0x7fb8f5,fogN:100,fogF:320,dens:1.05,size:1.15,streak:0xcfeaff,rem:0x3a8ad0,remI:.6,rr:.28,rm:.4},
   {name:'Glutzone',bg:0x1a0703,amb:0x6a2c1c,sun:0xffa868,sunI:2.6,rim:0xff6a30,rock:0xff9a70,planet:0xf08050,fogN:90,fogF:290,dens:1.2,size:1,streak:0xffc9a0,rem:0xff4a14,remI:.5,rr:.8,rm:0},
   {name:'Trümmerfeld',bg:0x050507,amb:0x23232e,sun:0xe6e6f0,sunI:2.1,rim:0x7a7a90,rock:0xa8a8b8,planet:0x707088,fogN:80,fogF:270,dens:1.35,size:.8,streak:0xc0c0d0,rem:0x000000,remI:0,rr:.4,rm:.85},
-  {name:'Amethyst-Nebel',bg:0x12052f,amb:0x5a3ab0,sun:0xf0e0ff,sunI:2.6,rim:0xc09cff,rock:0xc8a0ff,planet:0xb890f5,fogN:80,fogF:310,dens:1.15,size:1.3,streak:0xe8d8ff,rem:0x8a50ff,remI:.65,rr:.25,rm:.35}
+  {name:'Amethyst-Nebel',bg:0x12052f,amb:0x5a3ab0,sun:0xf0e0ff,sunI:2.6,rim:0xc09cff,rock:0xc8a0ff,planet:0xb890f5,fogN:80,fogF:310,dens:1.15,size:1.3,streak:0xe8d8ff,rem:0x8a50ff,remI:.65,rr:.25,rm:.35},
+  {name:'Sporengarten',bg:0x04140a,amb:0x2f6a3c,sun:0xe8ffc8,sunI:2.4,rim:0x6fcf88,rock:0x9ad07a,planet:0x7fcf6a,fogN:80,fogF:290,dens:1.1,size:1.1,streak:0xd0f0b0,rem:0x3a9a40,remI:.5,rr:.8,rm:0},
+  {name:'Dünenring',bg:0x201405,amb:0x8a6a30,sun:0xffe0a8,sunI:2.8,rim:0xe8b060,rock:0xe6c898,planet:0xe0bc80,fogN:90,fogF:280,dens:1.15,size:1,streak:0xffe8b8,rem:0xb07a2a,remI:.3,rr:.9,rm:0}
 ].map(z=>Object.assign({},z,{bg:new THREE.Color(z.bg),amb:new THREE.Color(z.amb),sun:new THREE.Color(z.sun),rim:new THREE.Color(z.rim),rock:new THREE.Color(z.rock),planet:new THREE.Color(z.planet),streak:new THREE.Color(z.streak),rem:new THREE.Color(z.rem)}));
 /* feste Materialien je Zone: einmal gespawnte Felsen behalten ihr Aussehen */
 const zoneMats=ZONES.map((z,zn)=>rockMats.map((m,k)=>{const q=m.clone();if(zn===2){q.map=lavaRockTex;q.emissiveMap=lavaRockEm;q.color.copy(rockBase[k]).multiply(z.rock).multiplyScalar(.42);q.emissive.set(0xffffff);q.emissiveIntensity=1.1;q.roughness=.9;q.metalness=0;return q;}q.color.copy(rockBase[k]).multiply(z.rock).multiplyScalar(.5);q.emissive.copy(z.rem).multiplyScalar(z.remI);q.roughness=z.rr;q.metalness=z.rm;return q;}));
@@ -1290,7 +1301,7 @@ function zoneShot(zi,W,H,v){
   for(let i=0;i<n;i++){
     const z=-(9+rr()*60),hh=-z*half,hw=hh*W/H,x=(rr()*2-1)*hw*.95,y=(rr()*2-1)*hh*.9;
     if(z>-48&&Math.hypot(x*H/W,y)<hh*.42)continue;
-    const zz=zi>=0?zi:i%5,gs=zoneGeos[zz],m=new THREE.Mesh(gs[Math.floor(rr()*gs.length)],mats[zz][Math.floor(rr()*5)]);
+    const zz=zi>=0?zi:i%ZONES.length,gs=zoneGeos[zz],m=new THREE.Mesh(gs[Math.floor(rr()*gs.length)],mats[zz][Math.floor(rr()*5)]);
     m.scale.setScalar((1.1+rr()*2.4)*(.7+(-z)/55)*(Z.size||1));m.position.set(x,y,z);m.rotation.set(rr()*6,rr()*6,rr()*6);sc.add(m);
   }
   const pl=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),new THREE.MeshStandardMaterial({map:PLANETS[zi>=0?zi:0].tex,emissive:0xffa060,emissiveMap:PLANETS[zi>=0?zi:0].em,emissiveIntensity:PLANETS[zi>=0?zi:0].em?1.5:0,color:(zi>=0?Z.planet:ZONES[4].planet).clone(),roughness:.95,fog:false}));
@@ -1317,7 +1328,7 @@ function makeSnaps(){
   if(snapsReady)return;snapsReady=true;
   const stages=[
     ['Boards',()=>snapItems('shape')],['Surfer',()=>snapItems('surfer')],['Farben',()=>snapItems('pack')],['Schweife',()=>snapItems('trailStyle')],
-    ['Welten',()=>{SNAP['mode:-1']=zoneShot(-1,900,420);for(let i=0;i<5;i++)SNAP['mode:'+i]=zoneShot(i,420,380);for(let i=0;i<LEVELS.length;i++)SNAP['mode:lv'+i]=zoneShot(LEVELS[i].z,420,380,i);}]
+    ['Welten',()=>{SNAP['mode:-1']=zoneShot(-1,900,420);for(let i=0;i<ZONES.length;i++)SNAP['mode:'+i]=zoneShot(i,420,380);for(let i=0;i<LEVELS.length;i++)SNAP['mode:lv'+i]=zoneShot(LEVELS[i].z,420,380,i);}]
   ];
   let i=0;
   const step=()=>{
@@ -1348,7 +1359,7 @@ function setTab(t){
 function buildModes(){
   const eg=$('endlessGrid');
   const card=(m,img,name,sub)=>`<button class="mcard" data-m="${m}" data-img="${img}"><div class="mimg"></div><div class="mshade"></div><span class="mtag hide">Zuletzt</span><div class="minfo"><b>${name}</b><span>${sub}</span><em></em></div></button>`;
-  eg.innerHTML=card(-1,'mode:-1','Alle Zonen','Endlos durch alle 5 Zonen')+ZONES.map((Z,i)=>card(-2-i,'mode:'+i,Z.name,'Endlos · nur diese Zone')).join('');
+  eg.innerHTML=card(-1,'mode:-1','Alle Zonen','Endlos durch alle '+ZONES.length+' Zonen')+ZONES.map((Z,i)=>card(-2-i,'mode:'+i,Z.name,'Endlos · nur diese Zone')).join('');
   eg.querySelectorAll('.mcard').forEach(c=>c.addEventListener('click',()=>selectMode(+c.dataset.m)));
   const lg=$('levelGrid');
   lg.innerHTML=LEVELS.map((L,i)=>`<button class="mcard" data-lv="${i}" data-img="mode:lv${i}"><div class="mimg"></div><div class="mshade"></div><div class="mnum">${String(i+1).padStart(2,'0')}</div><span class="mlockw"></span><span class="mtag hide">Zuletzt</span><div class="minfo"><b>${ZONES[L.z].name}</b><span>${(L.len/1000).toFixed(1).replace('.',',')} km</span><div class="mstars">${STAR+STAR+STAR}</div></div></button>`).join('');
@@ -1877,6 +1888,7 @@ function update(dt){
     for(let ai=asts.length-1;ai>=0;ai--){
       const a=asts[ai];
       a.m.rotation.x+=a.spin.x*dt;a.m.rotation.y+=a.spin.y*dt;
+      if(a.mv){const v=a.mv,ph=v.ph+runT*v.sp;if(v.t==='sway'){if(v.ax)a.x=v.bx+Math.sin(ph)*v.amp;else a.y=v.by+Math.sin(ph)*v.amp;}else{a.x=v.bx+Math.cos(ph)*v.amp;a.y=v.by+Math.sin(ph)*v.amp;}a.m.position.x=a.x;a.m.position.y=a.y;}
       if(Math.abs(a.z-pz)>a.r+4+adv)continue;
       let dx=px-a.x,dy=py-a.y,dz=(a.z<=prevZ&&a.z>=pz)?0:pz-a.z,d=Math.hypot(dx,dy,dz),R=a.r+.7,surf=d-R;
       if(a.cap){
