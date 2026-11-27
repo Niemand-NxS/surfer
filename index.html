@@ -313,6 +313,14 @@
     #pMode{max-height:86vh;max-height:86dvh}
     #pMode{max-height:86vh;max-height:86dvh}
   }
+  /* Ladescreen */
+  #loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 90% at 50% 40%,#171033 0%,#07040f 70%);transition:opacity .6s ease}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader h1{font-size:clamp(44px,10vw,84px);text-align:center;margin:0}
+  #loader h1 .t1{margin:0 0 .1em}
+  .ldbar{width:min(300px,64vw);height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .ldbar i{display:block;height:100%;width:6%;border-radius:4px;background:linear-gradient(90deg,#8f6fd6,#d9ccfa);transition:width .35s ease}
+  #ldText{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9a93b4;min-height:1.2em}
   /* Titel */
   h1{position:relative;font-size:clamp(46px,8.4vw,88px);margin:0 0 4px;line-height:.9;letter-spacing:0;text-shadow:none;isolation:isolate}
   h1 .t1{display:block;font-size:.38em;font-weight:600;letter-spacing:.62em;color:#fff;margin:0 0 .12em .12em;text-shadow:0 2px 12px rgba(5,3,11,.95),0 0 3px rgba(5,3,11,.8)}
@@ -326,6 +334,7 @@
 </style>
 </head>
 <body>
+<div id="loader"><h1><span class="t1">COSMO</span><span class="t2">RIDER</span></h1><div class="ldbar"><i id="ldFill"></i></div><div id="ldText">Lade …</div></div>
 <canvas id="c"></canvas>
 <div id="fx"></div><div id="zonefx"></div><div id="zone"><small id="zoneNo"></small><b id="zoneName"></b><i></i></div><div id="flash"></div><div id="pass"></div>
 <div id="fps" class="hide"></div>
@@ -1234,7 +1243,7 @@ function fakeTrail(key){
   const m=trMat.clone();m.uniforms.uShape.value=st.shape||0;m.uniforms.uScale.value=192/(2*Math.tan(15*Math.PI/180));
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;return pts;
 }
-function snapItems(){
+function snapItems(part){
   const sc=new THREE.Scene();
   sc.add(new THREE.AmbientLight(0xb8b0e0,.9));const dl=new THREE.DirectionalLight(0xfff4e8,2.2);dl.position.set(3,5,-3);sc.add(dl);
   const bl=new THREE.DirectionalLight(0x9a8aff,1.1);bl.position.set(-4,2,3);sc.add(bl);
@@ -1244,21 +1253,21 @@ function snapItems(){
   const pose=()=>{ip.c=.22;ip.fl=.12;ip.tw=.1;ch.pop=0;ch.hit=0;animChar(1,'intro');};
   const full=()=>{cam.fov=19;cam.updateProjectionMatrix();cam.position.set(4.0,2.4,-6.2);cam.lookAt(0,1.05,0);};
   try{
-    for(const k of Object.keys(SHAPES)){
+    if(part==='shape')for(const k of Object.keys(SHAPES)){
       Object.assign(C,SNAPFIX,{shape:k});buildBoard();buildChar();body.visible=false;
       cam.fov=30;cam.updateProjectionMatrix();cam.position.set(3.0,2.9,-4.6);cam.lookAt(0,0,0);
       SNAP['shape:'+k]=shotURL(sc,cam,192,192);
     }
-    for(const k of OPTS.surfer.map(x=>x[0])){
+    if(part==='surfer')for(const k of OPTS.surfer.map(x=>x[0])){
       Object.assign(C,SNAPFIX,{shape:'klassisch',surfer:k});buildBoard();buildChar();body.visible=true;pose();full();
       SNAP['surfer:'+k]=shotURL(sc,cam,192,192);
     }
-    for(const k of Object.keys(PACKS)){
+    if(part==='pack')for(const k of Object.keys(PACKS)){
       Object.assign(C,PACKS[k].c,{shape:'klassisch',surfer:'astro'});buildBoard();buildChar();body.visible=true;pose();full();
       SNAP['pack:'+k]=shotURL(sc,cam,192,192);
     }
     Object.assign(C,SNAPFIX,{shape:'klassisch'});buildBoard();body.visible=false;
-    for(const k of Object.keys(TSTYLES)){
+    if(part==='trailStyle')for(const k of Object.keys(TSTYLES)){
       const tp=fakeTrail(k);sc.add(tp);
       cam.fov=30;cam.updateProjectionMatrix();cam.position.set(2.6,1.4,4.6);cam.lookAt(0,0,1.7);player.visible=false;
       SNAP['trailStyle:'+k]=shotURL(sc,cam,192,192);player.visible=true;sc.remove(tp);tp.geometry.dispose();tp.material.dispose();
@@ -1298,11 +1307,25 @@ function zoneShot(zi,W,H,v){
   return shotURL(sc,cam,W,H,true);
 }
 let snapsReady=false;
+function setLoad(p,txt){const f=$('ldFill');if(f)f.style.width=Math.round(p*100)+'%';if(txt&&$('ldText'))$('ldText').textContent=txt;}
+let loaderGone=false;
+function loaderDone(){
+  if(loaderGone)return;loaderGone=true;setLoad(1,'Bereit');
+  const l=$('loader');if(!l)return;setTimeout(()=>{l.classList.add('done');setTimeout(()=>l.remove(),700);},250);
+}
 function makeSnaps(){
   if(snapsReady)return;snapsReady=true;
-  snapItems();
-  try{SNAP['mode:-1']=zoneShot(-1,900,420);SNAP['mode:zones']=zoneShot(2,900,420);SNAP['mode:lv']=zoneShot(1,900,420);for(let i=0;i<5;i++)SNAP['mode:'+i]=zoneShot(i,420,380);for(let i=0;i<LEVELS.length;i++)SNAP['mode:lv'+i]=zoneShot(LEVELS[i].z,420,380,i);}catch(e){console.warn('zone snap',e);}
-  applySnaps();
+  const stages=[
+    ['Boards',()=>snapItems('shape')],['Surfer',()=>snapItems('surfer')],['Farben',()=>snapItems('pack')],['Schweife',()=>snapItems('trailStyle')],
+    ['Welten',()=>{SNAP['mode:-1']=zoneShot(-1,900,420);for(let i=0;i<5;i++)SNAP['mode:'+i]=zoneShot(i,420,380);for(let i=0;i<LEVELS.length;i++)SNAP['mode:lv'+i]=zoneShot(LEVELS[i].z,420,380,i);}]
+  ];
+  let i=0;
+  const step=()=>{
+    if(i>=stages.length){applySnaps();loaderDone();return;}
+    setLoad(.15+.85*i/stages.length,'Erstelle Vorschauen · '+stages[i][0]);
+    setTimeout(()=>{try{stages[i][1]();}catch(e){console.warn('snap',e);}i++;setTimeout(step,30);},60);
+  };
+  step();
 }
 function applySnaps(){
   document.querySelectorAll('.seg.opts[data-key] button').forEach(b=>{
@@ -2062,7 +2085,7 @@ if(!TSTYLES[C.trailStyle])C.trailStyle='glut';
 if(!OPTS.surfer.some(x=>x[0]===C.surfer))C.surfer='astro';
 ['trailStyle','shape','surfer'].forEach(k=>{if(!isOwned(k+':'+C[k]))C[k]=DEFC[k];});
 ['trail','stripe','deck','suit','visor'].forEach(k=>{if(!colorOk(k,C[k]))C[k]=DEFC[k];});
-buildSwatches();buildModes();refreshWallet();syncCust();buildBoard();buildChar();setTimeout(()=>{if(state==='menu')makeSnaps();else setTimeout(makeSnaps,4000);},500);
+buildSwatches();buildModes();refreshWallet();syncCust();buildBoard();buildChar();setLoad(.15,'Bereite vor …');setTimeout(loaderDone,20000);setTimeout(()=>{if(state==='menu')makeSnaps();else setTimeout(makeSnaps,4000);},500);
 syncSettingsUI();reset();refreshBest();showPanel('pMenu');
 let last=performance.now();
 function loop(now){
