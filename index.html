@@ -1423,9 +1423,13 @@ function lbRender(){
   if(lbCat==='e')sub.innerHTML='';
   else sub.innerHTML=(lbCat==='z'?ZONES.map(z=>z.name):LEVELS.map((_,i)=>String(i+1))).map((n,i)=>`<button data-i="${i}" class="${i===lbSub?'sel':''}">${n}</button>`).join('');
   lbDraw(lbData[lbKeyNow()]||[]);
-  $('lbNote').textContent=LB_URL?'Online-Rangliste verbunden.':'Gespeichert auf diesem Gerät. Online-Rangliste folgt.';
+  $('lbNote').textContent=window.NXS?'Lade Online-Rangliste …':'Gespeichert auf diesem Gerät.';
   $('lbName').value=lbNameV;
-  if(LB_URL){const k=lbKeyNow();fetch(LB_URL+'?k='+k).then(r=>r.json()).then(l=>{if(k===lbKeyNow()&&Array.isArray(l))lbDraw(l);}).catch(()=>{});}
+  if(window.NXS){const k=lbKeyNow();NXS.top('surfer-'+k,lbCat==='l',10).then(l=>{if(k!==lbKeyNow())return;
+    if(!l){$('lbNote').textContent='Offline – zeige lokale Rekorde auf diesem Gerät.';return;}
+    const me=lbNameV.toLowerCase();lbDraw(l.map(e=>({n:e.name,v:e.value})));
+    $('lbList').querySelectorAll('li:not(.empty)').forEach((li,i)=>{if(l[i]&&l[i].name.toLowerCase()===(NXS.name()||me).toLowerCase())li.classList.add('me');});
+    $('lbNote').textContent='Online-Rangliste (NxS HUB)';});}
 }
 let lbReturn=null;
 function openBoard(from){lbReturn=typeof from==='string'?from:'pMode';
@@ -1453,6 +1457,7 @@ function win(){
   gems+=g;saveW();refreshWallet();
   $('wTitle').textContent='Level geschafft';
   $('wStars').innerHTML=[0,1,2].map(k=>STAR.replace('<svg','<svg class="'+(k<stars?'on':'')+'" style="animation-delay:'+(.5+k*.25)+'s"')).join('');
+  if(window.NXS)NXS.submit('surfer-l'+mode,true,+runT.toFixed(1),'');
   {const rk=lbAdd('l'+mode,+runT.toFixed(1));$('wMode').textContent=modeName(mode)+(rk?'  ·  Zeit-Platz '+rk:'');}
   $('wScore').parentNode.querySelector('.lbl').textContent='Zeit';$('wScore').parentNode.style.display='';$('wScore').textContent=fmtT(runT);$('wGates').textContent=gatesHit;$('wCombo').textContent='×'+maxCombo;$('wHull').textContent=hull+'/3';
   $('wGems').innerHTML=GEMI+'+'+(gemsRun+g)+' Gems'+(g?' · inkl. '+g+' Bonus':'');
