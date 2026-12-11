@@ -35,6 +35,9 @@ function check(){if(Date.now()-t0<1800)return setTimeout(check,100);if(document.
   .ib{width:38px;height:38px;border-radius:50%;border:1px solid #3d3459;background:rgba(12,9,22,.55);color:var(--ink);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
   .ib:hover{border-color:var(--acc);color:var(--acc2)}
   #combo{position:absolute;top:62px;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:14px;background:rgba(169,139,232,.16);border:1px solid rgba(169,139,232,.55);color:var(--acc2);font-weight:700;letter-spacing:1px;font-size:14px;opacity:0;transition:opacity .2s}
+  #count{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:120px;font-weight:800;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none;opacity:0}
+  #count.tick{animation:cntIn .9s var(--ease) forwards}
+  @keyframes cntIn{0%{opacity:0;transform:scale(1.6)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.85)}}
   #msg{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:26px;font-weight:700;letter-spacing:2px;color:var(--acc2);opacity:0;text-shadow:0 2px 12px rgba(0,0,0,.75)}
   #cap{position:absolute;top:calc(22% + 40px);left:0;right:0;text-align:center;font-size:15px;color:#d8d2e8;opacity:0;text-shadow:0 2px 10px rgba(0,0,0,.8);padding:0 20px}
   #bot{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);text-align:center;width:min(440px,72vw)}
@@ -353,7 +356,7 @@ function check(){if(Date.now()-t0<1800)return setTimeout(check,100);if(document.
   <div id="topbtns"><button class="ib" id="btnPause" tabindex="-1" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button></div>
   <div id="tr"><div class="lbl">Leben</div><div id="pips"><i></i><i></i><i></i></div><div id="goal" class="hide"><div class="lbl" id="goalT"></div><div class="gb"><i id="goalF"></i></div></div></div>
   <div id="combo"></div>
-  <div id="msg"></div><div id="cap"></div>
+  <div id="count"></div><div id="msg"></div><div id="cap"></div>
   <div id="gind" class="hide"><div id="gdia"></div><div id="garr"></div><div id="gdist"></div></div>
   <div id="bot"><div id="spd">0<small>km/h</small></div></div>
 </div>
@@ -364,12 +367,12 @@ function check(){if(Date.now()-t0<1800)return setTimeout(check,100);if(document.
     <div class="tagline">Flug durch den Gürtel</div>
     <div class="best" id="menuBest"></div>
     <div class="wallet" id="menuWallet"><svg class="gi" viewBox="0 0 24 24"><path d="M12 2.5l8 6.5-8 12.5L4 9z" fill="currentColor"/><path d="M4 9h16M9 9l3-6.5L15 9l-3 12.5z" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1"/></svg><b id="menuGems">0</b>&nbsp;Gems</div>
-    <div class="btns"><button class="btn primary" id="btnStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Starten</button><button class="btn ghost" id="btnCust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Anpassen</button><button class="btn ghost" id="btnSetMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Einstellungen</button></div>
+    <div class="btns"><button class="btn primary" id="btnStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Starten</button><button class="btn ghost" id="btnBoardMenu">Rangliste</button><button class="btn ghost" id="btnCust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Anpassen</button><button class="btn ghost" id="btnSetMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Einstellungen</button></div>
   </div>
 
   <div class="card hide" id="pPause">
     <h2>Pausiert</h2>
-    <div class="btns"><button class="btn primary" id="btnResume">Weiter</button><button class="btn ghost" id="btnSetPause">Einstellungen</button><button class="btn ghost" id="btnMenuPause">Hauptmenü</button></div>
+    <div class="btns"><button class="btn primary" id="btnResume">Weiter</button><button class="btn ghost" id="btnBoardPause">Rangliste</button><button class="btn ghost" id="btnSetPause">Einstellungen</button><button class="btn ghost" id="btnMenuPause">Hauptmenü</button></div>
   </div>
 
   <div class="card hide" id="pMode">
@@ -412,7 +415,7 @@ function check(){if(Date.now()-t0<1800)return setTimeout(check,100);if(document.
       <div class="stat"><span class="lbl">Beste Kombo</span><b id="oCombo">×0</b></div>
     </div>
     <div class="gemline" id="oGems"></div>
-    <div class="btns"><button class="btn primary" id="btnAgain">Nochmal</button><button class="btn ghost" id="btnModeOver">Modus wählen</button><button class="btn ghost" id="btnMenuOver">Hauptmenü</button></div>
+    <div class="btns"><button class="btn primary" id="btnAgain">Nochmal</button><button class="btn ghost" id="btnBoardOver">Rangliste</button><button class="btn ghost" id="btnModeOver">Modus wählen</button><button class="btn ghost" id="btnMenuOver">Hauptmenü</button></div>
   </div>
 
   <div class="card hide" id="pCust">
@@ -1424,15 +1427,19 @@ function lbRender(){
   $('lbName').value=lbNameV;
   if(LB_URL){const k=lbKeyNow();fetch(LB_URL+'?k='+k).then(r=>r.json()).then(l=>{if(k===lbKeyNow()&&Array.isArray(l))lbDraw(l);}).catch(()=>{});}
 }
-function openBoard(){
+let lbReturn=null;
+function openBoard(from){lbReturn=typeof from==='string'?from:'pMode';
   if(mode===-1){lbCat='e';lbSub=0;}else if(mode<=-2){lbCat='z';lbSub=-2-mode;}else{lbCat='l';lbSub=mode;}
   lbRender();showPanel('pBoard');
 }
 $('lbCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lbCat=b.dataset.c;lbSub=0;lbRender();});
 $('lbSub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lbSub=+b.dataset.i;lbRender();});
 $('lbName').addEventListener('input',e=>{lbNameV=(e.target.value||'Du').slice(0,12);try{localStorage.setItem('orbitSurferName',JSON.stringify(lbNameV));}catch(_){}});
-$('btnBoard').addEventListener('click',openBoard);
-$('btnLbBack').addEventListener('click',openModes);
+$('btnBoard').addEventListener('click',()=>openBoard('pMode'));
+$('btnBoardMenu').addEventListener('click',()=>openBoard('pMenu'));
+$('btnBoardPause').addEventListener('click',()=>openBoard('pPause'));
+$('btnBoardOver').addEventListener('click',()=>openBoard('pOver'));
+$('btnLbBack').addEventListener('click',()=>{if(!lbReturn||lbReturn==='pMode')openModes();else showPanel(lbReturn);});
 function selectMode(m){
   mode=m;try{localStorage.setItem('orbitSurferMode',m);}catch(e){}
   best=bestFor(m);start();
@@ -1688,14 +1695,21 @@ function toMenu(){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   reset();state='menu';setHud(false);refreshBest();showPanel('pMenu');
 }
+let cntT=0,cntN=0;
 function pause(){
-  if(state!=='play')return;
-  state='pause';for(const k in keys)keys[k]=false;showPanel('pPause');
+  if(state!=='play'&&state!=='count')return;
+  state='pause';cntN=0;$('count').classList.remove('tick');for(const k in keys)keys[k]=false;showPanel('pPause');
 }
 function resume(){
   if(state!=='pause')return;
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  state='play';invuln=Math.max(invuln,1.2);hidePanels();
+  state='count';cntN=4;cntT=0;invuln=Math.max(invuln,1.2);hidePanels();
+}
+function countTick(){
+  if(cntN<=0)return;
+  cntN--;const e=$('count');
+  if(cntN===0){state='play';e.classList.remove('tick');return;}
+  e.textContent=cntN;e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick');cntT=1;
 }
 function countUp(el,to){const t0=performance.now(),d=Math.min(1400,400+to*4);el.textContent=0;
   (function f(){const k=Math.min(1,(performance.now()-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})();}
@@ -1758,7 +1772,7 @@ const isUI=el=>el&&el.closest&&el.closest('button,input,label,.card');
 addEventListener('keydown',e=>{
   const onCtl=e.target&&/^(BUTTON|INPUT)$/.test(e.target.tagName);
   if(e.code==='Escape'||e.code==='KeyP'){
-    if(state==='play')pause();
+    if(state==='play'||state==='count')pause();
     else if(!$('pSet').classList.contains('hide'))showPanel(setReturn);
     else if(!$('pCust').classList.contains('hide'))showPanel('pMenu');
     else if(state==='pause')resume();
@@ -2112,7 +2126,9 @@ let last=performance.now();
 function loop(now){
   const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw);
   fpsTick(raw);
-  if(state==='pause')engineAudio(false,speed,0);else update(dt);
+  if(state==='pause')engineAudio(false,speed,0);
+  else if(state==='count'){engineAudio(false,speed,0);cntT-=raw;if(cntT<=0)countTick();}
+  else update(dt);
   renderer.render(scene,camera);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
