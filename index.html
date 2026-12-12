@@ -2150,5 +2150,6 @@ async function send(board,name,value,meta){var a=await au();async function go(wi
 async function submit(board,asc,value,meta){if(!isFinite(value)||value<=0)return false;var k='nxs_pb_'+board,o;try{o=parseFloat(localStorage.getItem(k))}catch(e){}if(isFinite(o)&&(asc?value>=o:value<=o))return false;try{localStorage.setItem(k,String(value))}catch(e){}var n=await ask();if(!n)return false;return send(board,n,value,meta)}
 window.NXS={top:top,send:send,submit:submit,name:gn}})();
 </script>
+<script src="https://niemand-nxs.github.io/HUB/nxs-chat.js" defer></script>
 </body>
 </html>
