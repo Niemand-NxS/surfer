@@ -1725,7 +1725,7 @@ function die(){
   state='over';overAt=performance.now();
   const s=Math.floor(score),rec=mode<0&&s>best;
   if(rec){best=s;bestM[lbKey(mode)]=s;try{localStorage.setItem('orbitSurferBestM',JSON.stringify(bestM));}catch(e){}}
-  if(mode<0&&s>0&&window.NXS)NXS.submit('surfer-'+lbKey(mode),false,s,'');const rk=mode<0&&s>0?lbAdd(lbKey(mode),s):0;$('oRank').textContent=rk?'Platz '+rk+' in deiner Rangliste':'';$('oRank').classList.toggle('hide',!rk);
+  if(mode<0&&s>0&&window.NXS&&!window.__nxsCheated)NXS.submit('surfer-'+lbKey(mode),false,s,'');const rk=mode<0&&s>0?lbAdd(lbKey(mode),s):0;$('oRank').textContent=rk?'Platz '+rk+' in deiner Rangliste':'';$('oRank').classList.toggle('hide',!rk);
   $('oMode').textContent=modeName(mode);$('pOver').querySelector('h2').textContent=hull>0?'Level gescheitert':'Keine Leben mehr';$('oScore').style.display=mode>=0?'none':'';if(mode>=0){$('oRank').classList.add('hide');}
   countUp($('oScore'),s);refreshWallet();$('oGems').innerHTML=gemsRun?GEMI+'+'+gemsRun+' Gems · Gesamt '+gems:'';$('newrec').classList.toggle('hide',!rec);
   $('oDist').textContent=Math.floor(dist)+' m';$('oTop').textContent=Math.round(topSpeed*3.6)+' km/h';$('oGates').textContent=gatesHit;$('oCombo').textContent='×'+maxCombo;
@@ -1754,7 +1754,7 @@ function brakeSparks(n){
   }
 }
 function damage(nx,ny,push){
-  if(invuln>0)return;
+  if(invuln>0||window.__nxsGod)return;
   ch.hit=1;hull--;loseTempo(.3);speed*=.8;bonus=0;combo=0;invuln=1.8;shake=S.shake?.8:0;
   const l=Math.hypot(nx,ny)||1;vx+=nx/l*push;vy+=ny/l*push;
   $('flash').style.opacity=1;sfx.damage();
@@ -2139,6 +2139,12 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 })();
+/* Admin-Cheats über das HUB-Panel (nach Cheats werden keine Online-Rekorde gesendet) */
+try{ if(window.NXS_NET && NXS_NET.addCheat){
+  NXS_NET.addCheat({name:'Unverwundbar (keine Online-Rekorde)', type:'toggle', run:function(v){ window.__nxsGod=!!v; if(v) window.__nxsCheated=true; }});
+  NXS_NET.addCheat({name:'Leben auffüllen', type:'button', when:function(){ return state==='play'; }, run:function(){ hull=3; window.__nxsCheated=true; }});
+  NXS_NET.addCheat({name:'+500 Gems', type:'button', run:function(){ gems+=500; saveW(); refreshWallet(); }});
+}}catch(e){ console.warn('NXS cheats', e); }
 </script>
 <script>
 (function(){var K='AIzaSyCiMQjFS-J8J8yQKyBiod51qoAEccQjCGM',B='https://firestore.googleapis.com/v1/projects/hub-infos/databases/(default)/documents/';
